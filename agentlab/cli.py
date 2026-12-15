@@ -18,14 +18,21 @@ from .tools import Repo, snapshot
 def main():
     parser = argparse.ArgumentParser(prog="agentlab")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("image")
+    help_text = {
+        "run": "Repair a snapshot and export a patch and trace",
+        "eval": "Benchmark the complete tool loop",
+        "guided": "Benchmark expression repair using local GGUF weights",
+        "report": "Summarize an evaluation JSONL file",
+        "view": "Create a standalone HTML replay from a trace or evaluation",
+    }
+    sub.add_parser("image", help="Print the pinned Docker worker image")
     for name in ("report", "view"):
-        p = sub.add_parser(name)
+        p = sub.add_parser(name, help=help_text[name], description=help_text[name])
         p.add_argument("file", type=Path)
         if name == "view":
             p.add_argument("--out", type=Path, default=Path("replay.html"))
     for name in ("run", "eval", "guided"):
-        p = sub.add_parser(name)
+        p = sub.add_parser(name, help=help_text[name], description=help_text[name])
         p.add_argument(
             "--process-limits",
             action="store_true",
@@ -80,10 +87,15 @@ def main():
             return GGUF(name)
         return Chat(name, a.endpoint, a.input_rate, a.output_rate)
 
-    limits = Limits(**{k: getattr(a, k) for k in vars(Limits())})
+    try:
+        limits = Limits(**{k: getattr(a, k) for k in vars(Limits())})
+    except ValueError as exc:
+        parser.error(str(exc))
+    if a.command == "run" and not shlex.split(a.test):
+        parser.error("missing test command")
     if a.command == "eval":
         benchmark(
-            list(map(chat, a.model)),
+            map(chat, a.model),
             a.out,
             limits,
             a.process_limits,
@@ -122,6 +134,10 @@ def main():
                 )
     if a.memory and row["status"] == "pass":
         db.remember(key, a.task, changed)
+    if a.memory:
+        db.db.close()
     print(row["status"], folder)
+    if row["status"] == "infra":
+        print(row["events"][-2]["result"], file=sys.stderr)
     if row["status"] != "pass":
         sys.exit(1)
