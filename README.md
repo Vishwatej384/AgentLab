@@ -62,6 +62,8 @@ agentlab run examples/discount \
 
 ## Evaluate
 
+Across **180 guided trials**, repeated expressions accounted for 68 of 104 failures. Reflection cut repeat stops from 25 to 18 across both checkpoints. In the [multi-file pilot](benchmarks/pagination.md), including imported source improved correct-file edits from 0/6 to 6/6. All six revised attempts still failed the pagination test.
+
 The full agent loop supports 30 small mutations and 5 separate multi-module projects. Start with one task. Each model runs all three strategies. Output files must be new.
 
 ```bash

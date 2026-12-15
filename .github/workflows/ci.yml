@@ -17,6 +17,7 @@ jobs:
       - run: python -m pip install . ruff==0.17.7
       - run: ruff check . && ruff format --check .
       - run: python -m unittest -v
+      - run: python benchmarks/audit.py
       - run: cd /tmp && agentlab --help
   docker:
     runs-on: ubuntu-latest
