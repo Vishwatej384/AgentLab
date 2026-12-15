@@ -5,7 +5,14 @@ import json, subprocess, uuid, threading
 IMAGE = "python:3.12-alpine@sha256:bc21b0346f531d55bcf3759f1f03df668fa0f0ba6bb1f5fa50f395f9dd680ea7"
 BOOT = """import sys,json,resource,os,pathlib
 resource.setrlimit(resource.RLIMIT_AS,(268435456,)*2)
-files,argv=json.load(sys.stdin)
+files,argv,strict=json.load(sys.stdin)
+if strict:
+ root=pathlib.Path('/sys/fs/cgroup')
+ try:
+  cpu,period=(root/'cpu.max').read_text().split()
+  if int(cpu)>int(period) or int((root/'memory.max').read_text())>268435456: raise ValueError
+ except (OSError,ValueError):
+  sys.exit(125)
 for name,body in files.items():
  p=pathlib.Path(name)
  p.parent.mkdir(parents=True,exist_ok=True)
@@ -63,16 +70,28 @@ def run(files, argv, timeout=12, process_limits=False):
 
         reader = threading.Thread(target=drain, daemon=True)
         reader.start()
+
+        def feed():
+            try:
+                p.stdin.write(json.dumps([files, argv, not process_limits]).encode())
+                p.stdin.close()
+            except BrokenPipeError:
+                pass
+
+        writer = threading.Thread(target=feed, daemon=True)
+        writer.start()
         try:
-            p.stdin.write(json.dumps([files, argv]).encode())
-            p.stdin.close()
             code = p.wait(timeout=timeout)
-        except (subprocess.TimeoutExpired, BrokenPipeError):
+        except subprocess.TimeoutExpired as exc:
             p.kill()
             subprocess.run(["docker", "rm", "-f", name], capture_output=True, timeout=5)
-            raise TimeoutError("sandbox stopped")
+            raise TimeoutError("sandbox stopped") from exc
+        writer.join(2)
         reader.join(2)
         log = output.decode(errors="replace")
         if code in (125, 126, 127):
-            raise RuntimeError(log)
+            raise RuntimeError(
+                log
+                or "Docker worker failed. Verify CPU and memory limits on cgroup v2."
+            )
         return code, log
