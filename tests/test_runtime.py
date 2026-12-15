@@ -90,3 +90,13 @@ class LoopTests(unittest.TestCase):
                 self.assertEqual(
                     self.run_case([], limits=Limits(**{k: 0}))["status"], reason
                 )
+
+    def test_invalid_limits(self):
+        for settings in (
+            {"output": 0},
+            {"tokens": -1},
+            {"cost": float("nan")},
+            {"cost": float("inf")},
+        ):
+            with self.assertRaises(ValueError):
+                Limits(**settings)

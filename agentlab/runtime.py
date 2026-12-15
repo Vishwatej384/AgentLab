@@ -1,4 +1,5 @@
 import json
+import math
 import time
 from collections import Counter
 from dataclasses import dataclass
@@ -15,6 +16,17 @@ class Limits:
     cost: float = 1
     seconds: int = 240
     output: int = 768
+
+    def __post_init__(self):
+        if not math.isfinite(self.cost) or self.cost < 0:
+            raise ValueError("cost must be finite and nonnegative")
+        if (
+            any(getattr(self, k) < 0 for k in ("steps", "seconds", "tokens", "context"))
+            or self.output <= 0
+        ):
+            raise ValueError(
+                "invalid limits: output must be positive and other limits nonnegative"
+            )
 
 
 def solve(repo, model, task, strategy="react", limits=None, trace=None, hidden=None):
