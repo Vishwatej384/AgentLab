@@ -19,6 +19,7 @@ class GGUF:
             seed=42,
         )
         variants = []
+        self.actions = {}
         for name, fields in SCHEMAS.items():
             variants.append(
                 dict(
@@ -35,6 +36,9 @@ class GGUF:
                     required=["tool", "args"],
                     additionalProperties=False,
                 )
+            )
+            self.actions[name] = LlamaGrammar.from_json_schema(
+                json.dumps(variants[-1]), verbose=False
             )
         self.grammar = LlamaGrammar.from_json_schema(
             json.dumps({"oneOf": variants}), verbose=False
@@ -59,11 +63,29 @@ class GGUF:
 
         from llama_cpp import StoppingCriteriaList
 
+        # Small models benefit from a restricted first read and post-edit test.
+        system = messages[0]["content"]
+        required = (
+            system.split(" Required next action: ")[-1]
+            if " Required next action: " in system
+            else None
+        )
+        if not required:
+            if len(messages) == 2:
+                required = "read"
+            elif messages[-1]["content"].startswith("Observation: edited."):
+                required = "tests"
+            elif "You have read " in messages[-1]["content"]:
+                required = "edit"
+            elif len(messages) > 2 and messages[-2]["content"].replace(
+                " ", ""
+            ).startswith('{"tool":"plan"'):
+                required = "read"
         response = self.llm(
             prompt,
             max_tokens=limit,
             temperature=0,
-            grammar=self.grammar,
+            grammar=self.actions.get(required, self.grammar),
             stopping_criteria=StoppingCriteriaList([stop]),
         )
         usage = response["usage"]
