@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>AgentLab · Trace explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f3f4ef;color:#192923;font:16px system-ui;max-width:1150px;padding:4vh 4vw}header,footer,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #cad1cc;padding-bottom:24px}b{font-size:22px;letter-spacing:-1px;margin-right:auto}b:before{content:'◩';color:#00856d;margin-right:9px}button,select{padding:11px 15px;cursor:pointer;color:inherit;background:white;font:inherit;border:1px solid #ced6cf;border-radius:8px;max-width:100%}select{font-size:14px}h1{font-size:clamp(24px,4vw,46px);letter-spacing:-.04em;margin:26px 0 8px;overflow-wrap:anywhere}small,#meta{color:#52675c}#status{font:bold 14px monospace;color:#903f21}main{display:grid;grid-template-columns:minmax(185px,28%) 1fr;gap:18px;margin:28px 0}nav{display:grid;align-content:start;gap:6px}nav button{text-align:left;font:15px monospace;padding:16px;border-color:transparent}nav button[aria-current=true]{background:#116450;color:white}article{min-width:0;padding:24px;background:#132823;color:white;border-radius:12px;min-height:340px}pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:14px}h2{font-size:19px;margin-top:0}h3{color:#93e5c8;font:12px monospace;text-transform:uppercase;letter-spacing:.08em}footer{justify-content:end}button:disabled{opacity:.4}#position{margin-right:auto}@media(max-width:650px){main{grid-template-columns:1fr}nav{display:flex;overflow:auto}nav button{white-space:nowrap}}
+</style>
+<header><b>AgentLab</b><label for="run">Trace replay</label><select id="run"></select></header>
+<h1 id="task"></h1><div class="bar"><span id="status"></span><span id="meta"></span></div>
+<main><nav aria-label="Steps"></nav><article></article></main>
+<footer><small id="position"></small><button id="prev">← Previous</button><button id="next">Next →</button></footer>
+<script>
+const runs=__RUNS__, q=s=>document.querySelector(s), select=q('select')
+runs.forEach((r,i)=>select.add(new Option([i+1,r.model,r.strategy,(r.task||'').slice(0,28),r.status].filter(Boolean).join(' · '),i)))
+let index=0
+function show(n){
+ const r=runs[+select.value], events=r.events
+ index=Math.max(0,Math.min(n,events.length-1))
+ q('#task').textContent=r.task||'Run in progress'
+ q('#status').textContent=r.status||'partial'
+ if(r.status==='pass')q('#status').style.color='#116450';else q('#status').style.color=''
+ q('#meta').textContent=[r.model,r.strategy,(r.tokens??'–')+' tokens','$'+(r.cost||0).toFixed(5)].join('   /   ')
+ q('nav').replaceChildren()
+ events.forEach((e,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+'  '+e.tool;b.setAttribute('aria-current',i===index);b.onclick=()=>show(i);q('nav').append(b)})
+ let e=events[index], box=q('article');box.replaceChildren()
+ function add(t,x){let el=document.createElement(t);el.textContent=x;box.append(el)}
+ add('h2',e.tool+'  ·  '+e.seconds+' s')
+ for(let [k,v] of Object.entries(e))if(!['tool','seconds','result'].includes(k)){add('h3',k);add('pre',typeof v==='string'?v:JSON.stringify(v,null,2))}
+ add('h3','Result');add('pre',e.result||'(no output)')
+ q('#position').textContent='Event '+(index+1)+' of '+events.length
+ q('#prev').disabled=!index;q('#next').disabled=index===events.length-1
+}
+select.onchange=()=>show(0);q('#prev').onclick=()=>show(index-1);q('#next').onclick=()=>show(index+1)
+document.onkeydown=e=>{if(e.target!==select&&['ArrowLeft','ArrowRight'].includes(e.key))show(index+(e.key==='ArrowRight'?1:-1))}
+show(0)
+</script></html>
