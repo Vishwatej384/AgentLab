@@ -45,7 +45,8 @@ def main():
             p.add_argument("--model", required=True)
         else:
             p.add_argument("--model", required=True, action="append")
-            p.add_argument("--count", type=int, default=30)
+            p.add_argument("--count", type=int)
+            p.add_argument("--suite", choices=["micro", "projects"], default="micro")
             p.add_argument("--repeats", type=int, default=1)
             p.add_argument("--out", type=Path, required=True)
         p.add_argument("--endpoint", default=Chat.endpoint)
@@ -88,6 +89,7 @@ def main():
             a.process_limits,
             a.count,
             a.repeats,
+            a.suite,
         )
         print(report(rows(a.out)))
         return

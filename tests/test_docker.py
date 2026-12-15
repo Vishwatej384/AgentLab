@@ -57,3 +57,22 @@ print('isolated')"""
             path = Path(d) / "results"
             benchmark([script], path, Limits(), fallback, count=1)
             self.assertEqual([x["status"] for x in rows(path)], ["pass"] * 3)
+
+    def test_projects(self):
+        from agentlab.projects import PROJECTS
+
+        for project in PROJECTS:
+            with self.subTest(name=project.name):
+                _, files, hidden, gold = project.build()
+                code, log = run(
+                    {**files, **hidden, "gold.py": gold},
+                    [
+                        "sh",
+                        "-c",
+                        f"! python -B check.py && cp gold.py {project.module}.py && python -B grade.py",
+                    ],
+                    60,
+                    fallback,
+                )
+                self.assertEqual(code, 0, log)
+                self.assertIn("AssertionError", log)
