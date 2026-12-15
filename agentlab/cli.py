@@ -1,13 +1,18 @@
-import argparse, difflib, shlex, sys, uuid
+import argparse
+import difflib
+import shlex
+import sys
+import uuid
 from pathlib import Path
+
 from .benchmark import benchmark
 from .context import Memory
 from .guided import STRATEGIES, evaluate
 from .model import Chat
 from .report import report, rows
-from .runtime import solve, Limits
+from .runtime import Limits, solve
 from .sandbox import IMAGE
-from .tools import snapshot, Repo
+from .tools import Repo, snapshot
 
 
 def main():
@@ -70,6 +75,7 @@ def main():
     def chat(name):
         if name.endswith(".gguf"):
             from .local import GGUF
+
             return GGUF(name)
         return Chat(name, a.endpoint, a.input_rate, a.output_rate)
 

@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+
 from .sandbox import run
 
 SCHEMAS = {
@@ -17,18 +18,18 @@ SCHEMAS = {
 def parse(raw, registry=SCHEMAS):
     obj = json.loads(raw)
     if (
-        type(obj) != dict
+        type(obj) is not dict
         or set(obj) != {"tool", "args"}
-        or type(obj["tool"]) != str
+        or type(obj["tool"]) is not str
         or obj["tool"] not in registry
     ):
         raise ValueError("expected tool and args")
     name, args = obj["tool"], obj["args"]
     schema = registry[name]
     if (
-        type(args) != dict
+        type(args) is not dict
         or args.keys() != schema.keys()
-        or any(type(args[k]) != v for k, v in schema.items())
+        or any(type(args[k]) is not v for k, v in schema.items())
     ):
         raise ValueError(f"invalid arguments for {name}")
     return name, args

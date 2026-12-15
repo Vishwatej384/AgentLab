@@ -1,10 +1,13 @@
 """Constrained experiment for sub-billion parameter completion models."""
 
-import json, threading, time
+import json
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
+
 from .fixtures import fixture
-from .tasks import CASES
 from .sandbox import run
+from .tasks import CASES
 
 STRATEGIES = ("react", "plan", "reflect")
 

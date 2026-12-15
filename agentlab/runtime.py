@@ -1,8 +1,10 @@
-import json, time
-from dataclasses import dataclass
+import json
+import time
 from collections import Counter
-from .tools import SCHEMAS, parse
+from dataclasses import dataclass
+
 from .context import messages
+from .tools import SCHEMAS, parse
 
 
 @dataclass

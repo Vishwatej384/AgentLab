@@ -1,13 +1,15 @@
-import os, unittest
-from agentlab.fixtures import fixture
-from agentlab.sandbox import run
-from agentlab.tasks import CASES
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
 from agentlab.benchmark import benchmark
+from agentlab.fixtures import fixture
 from agentlab.report import rows
 from agentlab.runtime import Limits
+from agentlab.sandbox import run
+from agentlab.tasks import CASES
 from tests.test_runtime import Script, action, check
-from pathlib import Path
-import tempfile
 
 fallback = os.getenv("LAB_PROCESS_LIMITS") == "1"
 

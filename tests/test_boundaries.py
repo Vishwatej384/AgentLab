@@ -1,9 +1,12 @@
-import json, unittest, tempfile
+import json
+import tempfile
+import unittest
 from pathlib import Path
-from agentlab.context import messages, Memory
-from agentlab.tools import parse, Repo, snapshot
-from agentlab.viewer import render
+
+from agentlab.context import Memory, messages
 from agentlab.report import report
+from agentlab.tools import Repo, parse, snapshot
+from agentlab.viewer import render
 
 
 class Boundaries(unittest.TestCase):

@@ -1,6 +1,9 @@
 """Run an immutable source snapshot in a disposable container."""
 
-import json, subprocess, uuid, threading
+import json
+import subprocess
+import threading
+import uuid
 
 IMAGE = "python:3.12-alpine@sha256:bc21b0346f531d55bcf3759f1f03df668fa0f0ba6bb1f5fa50f395f9dd680ea7"
 BOOT = """import sys,json,resource,os,pathlib

@@ -1,8 +1,11 @@
-import json, io, unittest
+import io
+import json
+import unittest
 from unittest.mock import Mock
-from agentlab.runtime import solve, Limits
-from agentlab.tools import Repo
+
 from agentlab.model import Chat
+from agentlab.runtime import Limits, solve
+from agentlab.tools import Repo
 
 
 def action(tool, **args):

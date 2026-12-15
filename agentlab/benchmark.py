@@ -1,10 +1,11 @@
 import json
+
 from .fixtures import fixture
 from .guided import STRATEGIES
+from .runtime import solve
+from .sandbox import run
 from .tasks import CASES
 from .tools import Repo
-from .sandbox import run
-from .runtime import solve
 
 
 def benchmark(models, output, limits, process_limits, count=30, repeats=1):
@@ -16,7 +17,7 @@ def benchmark(models, output, limits, process_limits, count=30, repeats=1):
                 for i in range(count):
                     goal, files, hidden, _ = fixture(i)
 
-                    def grade(repo, timeout):
+                    def grade(repo, timeout, hidden=hidden):
                         return run(
                             {**repo.files, **hidden},
                             ["python", "grade.py"],
