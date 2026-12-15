@@ -78,3 +78,12 @@ class Boundaries(unittest.TestCase):
             for k in ("pass", "infra", "timeout")
         ]
         self.assertIn("33.3%", report(records))
+
+    def test_flattened_header(self):
+        repo = Repo({"a.py": "def f(x):\n    return x+1\n"}, [])
+        repo.execute(
+            "edit",
+            dict(path="a.py", old="def f(x): return x+1", new="def f(x): return x-1"),
+            1,
+        )
+        self.assertEqual(repo.files["a.py"], "def f(x):\n    return x-1\n")

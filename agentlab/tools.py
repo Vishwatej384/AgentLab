@@ -88,6 +88,30 @@ class Repo:
             ):
                 raise PermissionError("protected file")
             old, new = args["old"], args["new"]
+            # Recover a flattened, unchanged function signature only when
+            # both the header and complete return line identify one site.
+            if (
+                old not in self.files[path]
+                and old.startswith("def ")
+                and ": return " in old
+            ):
+                header, body = old.split(": ", 1)
+                if new.startswith(header + ": return "):
+                    lines = self.files[path].splitlines()
+                    matches = [
+                        (a, b)
+                        for a, b in zip(lines, lines[1:], strict=False)
+                        if a.strip() == header + ":" and b.strip() == body
+                    ]
+                    if len(matches) == 1:
+                        a, b = matches[0]
+                        old = a + "\n" + b
+                        new = (
+                            a
+                            + "\n"
+                            + b[: len(b) - len(b.lstrip())]
+                            + new[len(header) + 2 :]
+                        )
             if not old or self.files[path].count(old) != 1 or old == new:
                 raise ValueError("need one unique, changed match")
             self.files[path] = self.files[path].replace(old, new)
