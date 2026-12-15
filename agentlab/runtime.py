@@ -155,9 +155,9 @@ def solve(repo, model, task, strategy="react", limits=None, trace=None, hidden=N
                         result += (
                             "\nYou have read "
                             + args["path"]
-                            + '. To fix it use {"tool":"edit","args":{"path":"'
+                            + '. Replace only one line. Omit the function header. Use {"tool":"edit","args":{"path":"'
                             + args["path"]
-                            + '","old":"exact bad text","new":"corrected text"}}'
+                            + '","old":"exact buggy line","new":"corrected text"}}'
                         )
                     if name == "edit" and result == "edited":
                         result += '. Verify with {"tool":"tests","args":{}}'
