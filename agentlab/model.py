@@ -1,6 +1,7 @@
 import json
 import os
 import urllib.request
+from urllib.parse import urlsplit
 from dataclasses import dataclass
 
 
@@ -14,6 +15,15 @@ class Chat:
     def __post_init__(self):
         import math
 
+        address = urlsplit(self.endpoint)
+        if not address.hostname or (
+            address.scheme != "https"
+            and not (
+                address.scheme == "http"
+                and address.hostname in {"localhost", "127.0.0.1", "::1"}
+            )
+        ):
+            raise ValueError("Use HTTPS or loopback HTTP")
         if not all(
             math.isfinite(x) and x >= 0 for x in (self.input_rate, self.output_rate)
         ):
@@ -33,14 +43,19 @@ class Chat:
             )
         ).encode()
         headers = {"Content-Type": "application/json"}
-        if key := os.getenv("AGENTLAB_API_KEY"):
-            headers["Authorization"] = "Bearer " + key
         req = urllib.request.Request(
             self.endpoint.rstrip("/") + "/chat/completions", body, headers
         )
+        if key := os.getenv("AGENTLAB_API_KEY"):
+            req.add_unredirected_header("Authorization", "Bearer " + key)
         with urllib.request.urlopen(req, timeout=timeout) as response:
             result = json.loads(response.read(1048576))
         usage = result["usage"]
+        if any(
+            type(usage[k]) is not int or usage[k] < 0
+            for k in ("prompt_tokens", "completion_tokens")
+        ):
+            raise ValueError("invalid usage")
         return (
             result["choices"][0]["message"]["content"],
             usage["prompt_tokens"],

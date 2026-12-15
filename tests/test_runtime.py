@@ -19,7 +19,7 @@ read = action("read", path="app.py")
 
 class Script(Chat):
     def __init__(self, script):
-        super().__init__("script", 1, 1, 2)
+        super().__init__("script", input_rate=1, output_rate=2)
         self.script = iter(script)
 
     def __call__(self, *args):
