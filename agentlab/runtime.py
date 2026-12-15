@@ -153,7 +153,17 @@ def solve(repo, model, task, strategy="react", limits=None, trace=None, hidden=N
                     except (PermissionError, ValueError) as e:
                         result = f"{type(e).__name__}: {e}"
                     emit(name, t, result, args=args)
-                    if name == "read":
+                    if name == "read" and repo.dependencies(args["path"]):
+                        result = result[:900]
+                        for dependency in repo.dependencies(args["path"]):
+                            t = time.monotonic()
+                            related = repo.execute(
+                                "read", {"path": dependency}, remaining()
+                            )[:550]
+                            emit("read_import", t, related, args={"path": dependency})
+                            result += "\n" + dependency + ":\n" + related
+                        result += "\nYou have read the caller and its imports. Edit the file containing the bug. Copy only the faulty expression into old and put its replacement in new."
+                    elif name == "read" and args["path"] in repo.files:
                         result += (
                             "\nYou have read "
                             + args["path"]

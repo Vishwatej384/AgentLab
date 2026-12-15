@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 from .sandbox import run
@@ -123,6 +124,18 @@ class Repo:
                 self.files, args["command"].split(), timeout, self.process_limits
             )[1]
         return args.get("text", "")
+
+    def dependencies(self, path):
+        """Resolve direct, absolute Python imports against snapshot keys only."""
+        found = []
+        for module in re.findall(
+            r"(?m)^[ \t]*(?:from|import)[ \t]+([a-zA-Z_][\w.]*)",
+            self.files.get(path, ""),
+        ):
+            target = module.replace(".", "/") + ".py"
+            if target != path and target in self.files and target not in found:
+                found.append(target)
+        return found[:2]
 
     def check(self, timeout):
         return run(self.files, self.test, timeout, self.process_limits)

@@ -87,3 +87,14 @@ class Boundaries(unittest.TestCase):
             1,
         )
         self.assertEqual(repo.files["a.py"], "def f(x):\n    return x-1\n")
+
+    def test_import_context(self):
+        repo = Repo(
+            {
+                "main.py": "import os\nfrom shop.total import calc\nimport shop.total",
+                "shop/total.py": "pass",
+            },
+            [],
+        )
+        self.assertEqual(repo.dependencies("main.py"), ["shop/total.py"])
+        self.assertEqual(repo.dependencies("absent.py"), [])
