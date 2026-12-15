@@ -68,6 +68,9 @@ def main():
         return
 
     def chat(name):
+        if name.endswith(".gguf"):
+            from .local import GGUF
+            return GGUF(name)
         return Chat(name, a.endpoint, a.input_rate, a.output_rate)
 
     limits = Limits(**{k: getattr(a, k) for k in vars(Limits())})
