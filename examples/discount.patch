@@ -1,0 +1,6 @@
+--- a/shop.py
++++ b/shop.py
+@@ -1,2 +1,2 @@
+ def discount(price, amount):
+-    return price + amount
++    return price - amount
